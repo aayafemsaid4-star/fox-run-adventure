@@ -26,6 +26,8 @@ jobs:
       - name: Generate the Android project (first time only)
         run: |
           if [ ! -d android ]; then npx cap add android; fi
+      - name: Generate app icon and splash from assets/
+        run: npx --yes @capacitor/assets generate --android
       - name: Sync web bundle into Android
         run: npx cap sync android
       - name: Build debug APK
