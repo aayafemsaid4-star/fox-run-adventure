@@ -1,3 +1,4 @@
+import { DepthEffects } from '../graphics/DepthEffects';
 import { audioManager } from '../audio/AudioManager';
 import { ProceduralCartoonRenderer } from '../graphics/SpriteAdapter';
 import { gameStorage } from '../storage/gameStorage';
@@ -29,6 +30,7 @@ export class GameEngine {
   private readonly coins = new CoinManager();
   private readonly particles = new ParticleSystem();
   private readonly renderer: SpriteRendererAdapter;
+  private readonly depth = new DepthEffects();
   private readonly callbacks: GameEngineCallbacks;
 
   private screen: GameScreen = 'MENU';
@@ -364,8 +366,16 @@ export class GameEngine {
       ctx.translate(sx, sy);
     }
 
-    // 1. Parallax Forest Background & Ground
+    // 2.5D camera: gentle zoom while the fox is airborne (ground line stays fixed)
+    const zoom = this.depth.cameraZoom(this.player.state);
+    ctx.translate(GAME_CONSTANTS.WIDTH / 2, GAME_CONSTANTS.GROUND_Y);
+    ctx.scale(zoom, zoom);
+    ctx.translate(-GAME_CONSTANTS.WIDTH / 2, -GAME_CONSTANTS.GROUND_Y);
+
+    // 1. Parallax Forest Background & Ground (+ perspective dirt and shadows)
     this.renderer.drawBackground(ctx, this.scrollDistance, this.time, this.speed);
+    this.depth.drawGroundDepth(ctx, this.scrollDistance);
+    this.depth.drawShadows(ctx, this.player.state, this.obstacles.obstacles, this.coins.coins);
 
     // 2. Coins
     for (const coin of this.coins.coins) {
@@ -383,6 +393,12 @@ export class GameEngine {
     // 5. Particles & Floating Score Popups
     this.particles.draw(ctx);
 
+    // 6. Foreground grass passing in front of the action
+    this.depth.drawForeground(ctx, this.scrollDistance, this.time);
+
     ctx.restore();
+
+    // 7. Sunlight, vignette and speed lines (not affected by zoom or shake)
+    this.depth.drawLighting(ctx, this.time, this.speed / GAME_CONSTANTS.BASE_SPEED);
   }
 }
