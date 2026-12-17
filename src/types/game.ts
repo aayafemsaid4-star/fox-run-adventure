@@ -88,6 +88,9 @@ export interface PersistedGameData {
   bestScore: number;
   totalCoins: number;
   soundMuted: boolean;
+  characterId?: string;
+  levelId?: string;
+  cameraMode?: 'side' | 'behind';
 }
 
 /**

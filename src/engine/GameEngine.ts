@@ -1,4 +1,5 @@
 import { DepthEffects } from '../graphics/DepthEffects';
+import type { GamePrefs } from '../game3d/data';
 import { audioManager } from '../audio/AudioManager';
 import { ProceduralCartoonRenderer } from '../graphics/SpriteAdapter';
 import { gameStorage } from '../storage/gameStorage';
@@ -156,6 +157,10 @@ export class GameEngine {
       },
     });
   }
+
+  /** Classic 2D has a single lane and fixed art: these exist only to satisfy RunnerEngine. */
+  public handleMoveInput(_dir: -1 | 1): void {}
+  public setPrefs(_prefs: GamePrefs): void {}
 
   public getStats(): GameHUDStats {
     const score = Math.floor(this.distanceScore + this.coinBonusScore);

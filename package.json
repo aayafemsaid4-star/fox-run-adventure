@@ -24,7 +24,8 @@
     "@capacitor/android": "^7.0.0",
     "@capacitor/app": "^7.0.0",
     "@capacitor/status-bar": "^7.0.0",
-    "@capacitor/screen-orientation": "^7.0.0"
+    "@capacitor/screen-orientation": "^7.0.0",
+    "three": "^0.160.1"
   },
   "devDependencies": {
     "@types/node": "^22.14.0",
@@ -33,6 +34,7 @@
     "autoprefixer": "^10.4.21",
     "tailwindcss": "^4.3.3",
     "typescript": "^7.0.2",
-    "@capacitor/cli": "^7.0.0"
+    "@capacitor/cli": "^7.0.0",
+    "@types/three": "^0.160.0"
   }
 }

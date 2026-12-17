@@ -1,9 +1,9 @@
 import React, { useEffect, useRef } from 'react';
-import { GameEngine } from '../engine/GameEngine';
+import { RunnerEngine } from '../types/engine';
 import { GameScreen } from '../types/game';
 
 interface GameCanvasProps {
-  engine: GameEngine;
+  engine: RunnerEngine;
   screen: GameScreen;
   onTogglePause: () => void;
 }
@@ -17,14 +17,18 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
   const gestureRef = useRef<{
     active: boolean;
     pointerId: number | null;
+    startX: number;
     startY: number;
+    currentX: number;
     currentY: number;
     triggered: boolean;
     holdTimer: number | null;
   }>({
     active: false,
     pointerId: null,
+    startX: 0,
     startY: 0,
+    currentX: 0,
     currentY: 0,
     triggered: false,
     holdTimer: null,
@@ -77,6 +81,12 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
       } else if (e.code === 'ArrowDown' || e.code === 'KeyS') {
         e.preventDefault();
         engine.handleSlideInput();
+      } else if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+        e.preventDefault();
+        engine.handleMoveInput(-1);
+      } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+        e.preventDefault();
+        engine.handleMoveInput(1);
       }
     };
 
@@ -99,13 +109,15 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     const g = gestureRef.current;
     g.active = true;
     g.pointerId = e.pointerId;
+    g.startX = e.clientX;
     g.startY = e.clientY;
+    g.currentX = e.clientX;
     g.currentY = e.clientY;
     g.triggered = false;
 
     // Trigger jump after brief hold if user is not swiping down
     g.holdTimer = window.setTimeout(() => {
-      if (g.active && !g.triggered && g.currentY - g.startY <= 14) {
+      if (g.active && !g.triggered && g.currentY - g.startY <= 14 && Math.abs(g.currentX - g.startX) <= 12) {
         g.triggered = true;
         engine.handleJumpInput();
       }
@@ -117,10 +129,16 @@ export const GameCanvas: React.FC<GameCanvasProps> = ({
     if (!g.active || g.pointerId !== e.pointerId || g.triggered) return;
     if (screen !== 'PLAYING') return;
 
+    g.currentX = e.clientX;
     g.currentY = e.clientY;
+    const dx = g.currentX - g.startX;
     const dy = g.currentY - g.startY;
 
-    if (dy > 20) {
+    if (Math.abs(dx) > 34 && Math.abs(dx) > Math.abs(dy)) {
+      clearHoldTimer();
+      g.triggered = true;
+      engine.handleMoveInput(dx > 0 ? 1 : -1);
+    } else if (dy > 20) {
       clearHoldTimer();
       g.triggered = true;
       engine.handleSlideInput();

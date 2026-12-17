@@ -7,6 +7,7 @@ interface MainMenuProps {
   totalCoins: number;
   muted: boolean;
   onPlay: () => void;
+  onCustomize: () => void;
   onToggleMute: () => void;
 }
 
@@ -15,6 +16,7 @@ export const MainMenu: React.FC<MainMenuProps> = ({
   totalCoins,
   muted,
   onPlay,
+  onCustomize,
   onToggleMute,
 }) => {
   return (
@@ -71,8 +73,16 @@ export const MainMenu: React.FC<MainMenuProps> = ({
           <span>Play</span>
         </button>
 
+        <button
+          type="button"
+          onClick={onCustomize}
+          className="w-full max-w-[280px] min-h-[48px] px-6 py-2.5 rounded-2xl bg-white/12 border border-white/25 text-white font-bold text-base cursor-pointer active:bg-white/20"
+        >
+          🦊 Character · Level · Camera
+        </button>
+
         <p className="text-xs font-semibold text-amber-100/85 tracking-wide drop-shadow">
-          Tap to Jump · Swipe Down to Slide
+          Tap / Swipe up to Jump · Swipe down to Slide · Swipe sideways to change lane
         </p>
       </div>
     </div>

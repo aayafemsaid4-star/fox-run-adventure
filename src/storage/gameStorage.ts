@@ -26,10 +26,17 @@ export const gameStorage = {
             ? Math.max(0, Math.floor(parsed.totalCoins))
             : 0,
         soundMuted: Boolean(parsed.soundMuted),
+        characterId: typeof parsed.characterId === 'string' ? parsed.characterId : undefined,
+        levelId: typeof parsed.levelId === 'string' ? parsed.levelId : undefined,
+        cameraMode: parsed.cameraMode === 'side' || parsed.cameraMode === 'behind' ? parsed.cameraMode : undefined,
       };
     } catch {
       return { ...DEFAULT_SAVE };
     }
+  },
+
+  setPrefs(prefs: { characterId: string; levelId: string; cameraMode: 'side' | 'behind' }): void {
+    this.save({ ...this.load(), ...prefs });
   },
 
   save(data: PersistedGameData): void {
